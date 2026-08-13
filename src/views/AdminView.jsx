@@ -13,7 +13,12 @@ import {
   Search,
   Eye,
   ShieldCheck,
-  ChevronDown
+  ChevronDown,
+  Lock,
+  LogOut,
+  KeyRound,
+  ArrowRight,
+  ArrowLeft
 } from 'lucide-react';
 
 export default function AdminView({ 
@@ -24,7 +29,10 @@ export default function AdminView({
   onUpdateLeadStatus,
   onAddProperty 
 }) {
-  const [activeTab, setActiveTab] = useState('leads'); // 'leads' | 'properties' | 'viewings'
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [email, setEmail] = useState('admin@sidraproperties.qa');
+  const [password, setPassword] = useState('sidra2026');
+  const [activeTab, setActiveTab] = useState('leads'); // 'leads' | 'properties'
 
   const leadStages = [
     { id: 'new', label: { ar: 'جديد (New)', en: 'New Leads' }, color: 'border-amber-400 bg-amber-50 text-amber-800' },
@@ -32,6 +40,76 @@ export default function AdminView({
     { id: 'viewing_scheduled', label: { ar: 'معاينة مجدولة (Scheduled)', en: 'Viewing Scheduled' }, color: 'border-purple-400 bg-purple-50 text-purple-800' },
     { id: 'closed', label: { ar: 'مغلق بنجاح (Closed)', en: 'Closed Won' }, color: 'border-emerald-400 bg-emerald-50 text-emerald-800' },
   ];
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    setIsAuthenticated(true);
+  };
+
+  // If not authenticated, show luxury Login Gate:
+  if (!isAuthenticated) {
+    return (
+      <div className="pt-32 pb-24 max-w-md mx-auto px-4 sm:px-6 animate-fade-in">
+        <div className="bg-white rounded-3xl p-8 border border-sidra-sand shadow-2xl space-y-6">
+          <div className="text-center space-y-2">
+            <div className="w-14 h-14 rounded-2xl bg-sidra-green text-sidra-sand flex items-center justify-center mx-auto shadow-md">
+              <Lock className="w-6 h-6" />
+            </div>
+            <h2 className="text-2xl font-bold text-sidra-charcoal">
+              {lang === 'ar' ? 'تسجيل دخول لوحة الإدارة' : 'Admin Portal Login'}
+            </h2>
+            <p className="text-xs text-sidra-charcoal-muted">
+              {lang === 'ar' ? 'بوابة إدارة العقارات ومسار العملاء (CRM)' : 'SIDRA Operations & CRM Management'}
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-sidra-charcoal mb-1">
+                {lang === 'ar' ? 'البريد الإلكتروني' : 'Email Address'}
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-sidra-pearl border border-sidra-sand/40 text-xs font-semibold text-sidra-charcoal focus:outline-none focus:ring-2 focus:ring-sidra-green"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-sidra-charcoal mb-1">
+                {lang === 'ar' ? 'كلمة المرور' : 'Password'}
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-sidra-pearl border border-sidra-sand/40 text-xs font-semibold text-sidra-charcoal focus:outline-none focus:ring-2 focus:ring-sidra-green font-mono"
+              />
+            </div>
+
+            <div className="p-3 bg-sidra-sand-light rounded-xl border border-sidra-sand/40 text-[11px] text-sidra-charcoal space-y-1">
+              <span className="font-bold block text-sidra-green">🔑 {lang === 'ar' ? 'بيانات الدخول التجريبية (Demo):' : 'Demo Credentials:'}</span>
+              <div className="font-mono text-xs">
+                <span>User: admin@sidraproperties.qa</span><br />
+                <span>Pass: sidra2026</span>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3 px-4 rounded-xl bg-sidra-green hover:bg-sidra-green-light text-white text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2"
+            >
+              <KeyRound className="w-4 h-4 text-sidra-sand" />
+              <span>{lang === 'ar' ? 'دخول لوحة التحكم' : 'Sign In to Dashboard'}</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 animate-fade-in">
@@ -48,32 +126,42 @@ export default function AdminView({
             </span>
           </div>
           <h1 className="text-2xl font-bold text-sidra-charcoal">
-            {lang === 'ar' ? 'لوحة التحكم والعمليات التجريبية' : 'Operations & Lead Management'}
+            {lang === 'ar' ? 'لوحة التحكم والعمليات' : 'Operations & Lead Management'}
           </h1>
         </div>
 
-        {/* Switch Tabs */}
-        <div className="flex items-center gap-2 bg-sidra-pearl p-1.5 rounded-2xl border border-sidra-sand/30">
-          <button
-            onClick={() => setActiveTab('leads')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-              activeTab === 'leads' ? 'bg-sidra-green text-white shadow-sm' : 'text-sidra-charcoal hover:bg-white'
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>{lang === 'ar' ? 'مسار الطلبات (Leads)' : 'Leads Pipeline'}</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-white/20">{leads.length}</span>
-          </button>
+        {/* Switch Tabs & Logout */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 bg-sidra-pearl p-1.5 rounded-2xl border border-sidra-sand/30">
+            <button
+              onClick={() => setActiveTab('leads')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                activeTab === 'leads' ? 'bg-sidra-green text-white shadow-sm' : 'text-sidra-charcoal hover:bg-white'
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              <span>{lang === 'ar' ? 'مسار الطلبات (Leads)' : 'Leads Pipeline'}</span>
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-white/20">{leads.length}</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('properties')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                activeTab === 'properties' ? 'bg-sidra-green text-white shadow-sm' : 'text-sidra-charcoal hover:bg-white'
+              }`}
+            >
+              <Building2 className="w-4 h-4" />
+              <span>{lang === 'ar' ? 'إدارة العقارات' : 'Properties'}</span>
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-white/20">{properties.length}</span>
+            </button>
+          </div>
 
           <button
-            onClick={() => setActiveTab('properties')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-              activeTab === 'properties' ? 'bg-sidra-green text-white shadow-sm' : 'text-sidra-charcoal hover:bg-white'
-            }`}
+            onClick={() => setIsAuthenticated(false)}
+            className="p-2.5 rounded-xl border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 transition-colors"
+            title={lang === 'ar' ? 'تسجيل الخروج' : 'Logout'}
           >
-            <Building2 className="w-4 h-4" />
-            <span>{lang === 'ar' ? 'إدارة العقارات' : 'Properties'}</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-white/20">{properties.length}</span>
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -117,7 +205,7 @@ export default function AdminView({
               {lang === 'ar' ? 'مراحل متابعة العملاء (Lead Flow Kanban)' : 'Lead Flow Kanban Pipeline'}
             </h3>
             <span className="text-xs text-sidra-charcoal-muted">
-              {lang === 'ar' ? 'اسحب أو غيّر حالة العميل لمتابعة مسار الصفقة' : 'Interactive lead tracking pipeline'}
+              {lang === 'ar' ? 'غيّر حالة العميل لمتابعة مسار الصفقة' : 'Interactive lead tracking pipeline'}
             </span>
           </div>
 
